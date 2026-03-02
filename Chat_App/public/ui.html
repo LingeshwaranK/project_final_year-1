@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>StegoChat – Secure Messaging</title>
+
+  <link rel="stylesheet" href="/css/ui.css">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+</head>
+
+<body>
+
+<div class="app">
+
+  <!-- HEADER -->
+  <header class="header">
+    <h1>🔒 Steganography Chat</h1>
+    <p>Secure end-to-end encrypted messaging with hidden messages</p>
+  </header>
+
+  <!-- ENCRYPTION SETTINGS -->
+  <section class="card">
+    <h2>🔐 Encryption Settings</h2>
+
+    <div class="row">
+      <div class="field">
+        <label>Encryption Key</label>
+        <input type="password" placeholder="Enter your secret key">
+      </div>
+
+      <div class="field">
+        <label>Steganography Image</label>
+        <div class="file-row">
+          <input type="file">
+          <button class="secondary">Use Default</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CHAT -->
+  <section class="card chat-card">
+    <h2>💬 Chat</h2>
+
+    <div class="chat-box">
+      <div class="system-msg">
+        Welcome to secure chat! Messages are encrypted and hidden in images.
+      </div>
+
+      <!-- Incoming -->
+      <div class="msg incoming">
+        <div class="bubble">
+          Hello! This is a hidden encrypted message.
+        </div>
+      </div>
+
+      <!-- Outgoing -->
+      <div class="msg outgoing">
+        <div class="bubble">
+          Message secured using AES + Steganography.
+        </div>
+      </div>
+    </div>
+
+    <div class="composer">
+      <input type="text" placeholder="Type your message...">
+      <button class="send">Send</button>
+    </div>
+  </section>
+
+</div>
+
+<script src="/js/app.js"></script>
+</body>
+</html>

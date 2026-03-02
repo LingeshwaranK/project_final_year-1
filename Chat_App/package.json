@@ -1,0 +1,27 @@
+{
+  "name": "steganography-chat-app",
+  "version": "1.0.0",
+  "description": "End-to-end encrypted chat app using steganography",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "nodemon server.js"
+  },
+  "dependencies": {
+    "express": "^4.18.2",
+    "socket.io": "^4.7.2",
+    "crypto": "^1.0.1"
+  },
+  "devDependencies": {
+    "nodemon": "^3.0.1"
+  },
+  "keywords": [
+    "steganography",
+    "chat",
+    "encryption",
+    "security",
+    "websocket"
+  ],
+  "author": "Steganography Chat Team",
+  "license": "MIT"
+}

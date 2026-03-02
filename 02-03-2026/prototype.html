@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>STEGO-CHAT // Classified</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Courier New', monospace;
+        }
+
+        body {
+            background-color: #0a0a0a;
+            color: #00ff00;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            border: 3px solid #00ff00;
+            padding: 20px;
+            background-color: #000000;
+        }
+
+        /* Login Screen */
+        .login-screen {
+            text-align: center;
+            padding: 50px 20px;
+        }
+
+        .new-tab {
+            font-size: 36px;
+            margin-bottom: 20px;
+        }
+
+        .stego-url {
+            font-size: 24px;
+            margin: 15px 0;
+            color: #00cc00;
+            border: 1px dashed #00ff00;
+            padding: 10px;
+            display: inline-block;
+        }
+
+        .stego-logo {
+            font-size: 72px;
+            margin: 40px 0;
+            font-weight: bold;
+            letter-spacing: 15px;
+            text-shadow: 0 0 20px #00ff00;
+        }
+
+        .agent-label {
+            font-size: 28px;
+            margin: 30px 0 20px;
+        }
+
+        .agent-input {
+            background: transparent;
+            border: 2px solid #00ff00;
+            color: #00ff00;
+            padding: 12px 25px;
+            font-size: 24px;
+            width: 400px;
+            margin: 10px auto;
+            display: block;
+            text-align: center;
+        }
+
+        .agent-input:focus {
+            outline: none;
+            box-shadow: 0 0 20px #00ff00;
+            background: #001100;
+        }
+
+        .access-button {
+            background: transparent;
+            border: 2px solid #00ff00;
+            color: #00ff00;
+            padding: 12px 40px;
+            font-size: 24px;
+            cursor: pointer;
+            margin: 20px auto;
+            display: block;
+        }
+
+        .access-button:hover {
+            background: #00ff00;
+            color: #000;
+        }
+
+        /* Main Chat Interface */
+        .main-content {
+            display: none;
+        }
+
+        .chat-header {
+            border-bottom: 2px solid #00ff00;
+            padding: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .chat-title {
+            font-size: 28px;
+            font-weight: bold;
+        }
+
+        .online-agents {
+            border: 1px solid #00ff00;
+            padding: 15px;
+            margin: 15px 0;
+            background: #001100;
+        }
+
+        .agent-item {
+            padding: 8px;
+            font-size: 18px;
+        }
+
+        .you-badge {
+            color: #ffff00;
+            margin-left: 15px;
+        }
+
+        .how-it-works {
+            background: #001800;
+            padding: 20px;
+            margin: 20px 0;
+            border-left: 4px solid #00ff00;
+            border-right: 4px solid #00ff00;
+        }
+
+        .how-it-works h3 {
+            color: #00ff00;
+            margin-bottom: 15px;
+        }
+
+        .homoglyphs {
+            color: #ffff00;
+            font-weight: bold;
+            font-size: 24px;
+            letter-spacing: 5px;
+            margin: 15px 0;
+            background: #002200;
+            padding: 10px;
+            display: inline-block;
+            border: 1px solid #00ff00;
+        }
+
+        .message-area {
+            border: 2px solid #00ff00;
+            padding: 20px;
+            margin: 25px 0;
+            background: #000c00;
+        }
+
+        .system-message {
+            color: #008800;
+            font-style: italic;
+            margin: 10px 0;
+            padding-left: 10px;
+            border-left: 3px solid #00ff00;
+        }
+
+        .encoder-badge {
+            background: #003300;
+            display: inline-block;
+            padding: 8px 15px;
+            border: 1px solid #00ff00;
+            margin: 15px 0;
+        }
+
+        .message-content {
+            margin: 20px 0;
+            line-height: 1.8;
+            color: #00dd00;
+            font-size: 16px;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+
+        .decoded-payload {
+            border: 2px solid #00ff00;
+            padding: 20px;
+            margin: 20px 0;
+            text-align: center;
+            font-size: 20px;
+            font-weight: bold;
+            background: #002200;
+            min-height: 80px;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+
+        /* Input Sections */
+        .encode-section, .decode-section {
+            border: 2px solid #00ff00;
+            padding: 20px;
+            margin: 25px 0;
+            background: #001100;
+        }
+
+        .section-title {
+            font-size: 22px;
+            margin-bottom: 20px;
+            color: #00ff00;
+            border-bottom: 1px solid #00ff00;
+            padding-bottom: 10px;
+        }
+
+        .input-group {
+            margin: 15px 0;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: #00cc00;
+            font-size: 16px;
+        }
+
+        .input-group input, .input-group textarea {
+            width: 100%;
+            background: transparent;
+            border: 1px solid #00ff00;
+            color: #00ff00;
+            padding: 10px;
+            font-size: 16px;
+            font-family: 'Courier New', monospace;
+        }
+
+        .input-group textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .input-group input:focus, .input-group textarea:focus {
+            outline: none;
+            box-shadow: 0 0 10px #00ff00;
+            background: #002200;
+        }
+
+        .button-group {
+            display: flex;
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .btn {
+            background: transparent;
+            border: 2px solid #00ff00;
+            color: #00ff00;
+            padding: 10px 20px;
+            font-size: 18px;
+            cursor: pointer;
+            flex: 1;
+            font-weight: bold;
+            text-transform: uppercase;
+        }
+
+        .btn:hover {
+            background: #00ff00;
+            color: #000;
+        }
+
+        .btn-encode {
+            border-color: #00ffff;
+            color: #00ffff;
+        }
+
+        .btn-encode:hover {
+            background: #00ffff;
+            color: #000;
+        }
+
+        .btn-decode {
+            border-color: #ffff00;
+            color: #ffff00;
+        }
+
+        .btn-decode:hover {
+            background: #ffff00;
+            color: #000;
+        }
+
+        .btn-cancel {
+            border-color: #ff4444;
+            color: #ff4444;
+        }
+
+        .btn-cancel:hover {
+            background: #ff4444;
+            color: #000;
+        }
+
+        .passphrase-box {
+            border: 1px solid #00ff00;
+            padding: 15px;
+            margin: 20px 0;
+            background: #001800;
+        }
+
+        .passphrase-input {
+            background: transparent;
+            border: 1px solid #00ff00;
+            color: #00ff00;
+            padding: 12px;
+            width: 100%;
+            font-size: 18px;
+            margin: 10px 0;
+        }
+
+        .result-box {
+            border: 2px solid #00ff00;
+            padding: 20px;
+            margin: 20px 0;
+            background: #002200;
+            display: none;
+            word-break: break-all;
+        }
+
+        .result-box .label {
+            color: #00aa00;
+            margin-bottom: 10px;
+        }
+
+        .result-box .content {
+            color: #ffff00;
+            font-size: 18px;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+
+        .error-box {
+            border: 2px solid #ff4444;
+            padding: 20px;
+            margin: 20px 0;
+            background: #220000;
+            display: none;
+        }
+
+        .error-box .label {
+            color: #ff4444;
+            margin-bottom: 10px;
+        }
+
+        .secret-message-box {
+            border: 2px solid #00ff00;
+            padding: 20px;
+            margin: 25px 0;
+            background: #001100;
+        }
+
+        .clickable {
+            cursor: pointer;
+            color: #00ffff;
+            text-decoration: underline dotted;
+            font-size: 18px;
+        }
+
+        .clickable:hover {
+            color: #ffff00;
+        }
+
+        .hidden-payload {
+            background: #002200;
+            padding: 15px;
+            margin-top: 15px;
+            border: 1px dashed #00ff00;
+            display: none;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+
+        .help-section {
+            border: 2px solid #00ff00;
+            padding: 20px;
+            margin: 25px 0;
+        }
+
+        .help-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin: 20px 0;
+        }
+
+        .help-item {
+            border: 1px solid #00ff00;
+            padding: 15px;
+            text-align: center;
+            background: #001100;
+        }
+
+        .footer {
+            border-top: 2px solid #00ff00;
+            padding: 20px;
+            margin-top: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .timestamp {
+            color: #008800;
+            font-size: 14px;
+            text-align: right;
+            margin-top: 10px;
+        }
+
+        .warning {
+            color: #ffaa00;
+            font-size: 14px;
+            margin-top: 5px;
+        }
+
+        .encoded-message-display {
+            background: #001100;
+            border: 1px solid #00ff00;
+            padding: 15px;
+            margin: 10px 0;
+            font-family: 'Courier New', monospace;
+            word-break: break-all;
+            color: #00ff00;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Login Screen -->
+        <div id="loginScreen">
+            <div class="login-screen">
+                <div class="new-tab">New Tab</div>
+                <div class="stego-url">STEGO-CHAT//Classified</div>
+                <div class="stego-url">http://localhost:3000</div>
+                <div class="stego-logo">STEGO</div>
+                <div class="agent-label">AGENT IDENTIFIER</div>
+                <input type="text" id="agentName" class="agent-input" placeholder="Enter your name" autofocus>
+                <button class="access-button" onclick="enterChannel()">ACCESS CHANNEL</button>
+                <p style="color: #008800; margin-top: 20px;">Press Enter to access</p>
+            </div>
+        </div>
+
+        <!-- Main Chat Interface -->
+        <div id="mainChat" class="main-content">
+            <!-- Header -->
+            <div class="chat-header">
+                <div class="chat-title"># STEGO-CHAT</div>
+                <div class="chat-title" id="currentTime"></div>
+            </div>
+
+            <!-- Agents Online -->
+            <div class="online-agents">
+                <div class="agent-item">- <span id="agentNameDisplay"></span> <span class="you-badge">[you]</span></div>
+            </div>
+
+            <!-- How it works -->
+            <div class="how-it-works">
+                <h3>HOW IT WORKS</h3>
+                <p>Type a cover message, add a secret & passphrase. Your secret is hidden within the text using invisible Unicode characters.</p>
+                <p class="warning">⚠️ The encoded message looks EXACTLY like your cover message - no visible changes!</p>
+            </div>
+
+            <!-- Main message area -->
+            <div class="message-area">
+                <div class="system-message" id="entryMessage">--- <span id="entryAgent"></span> entered the channel</div>
+                
+                <div class="encoder-badge" id="encoderBadge">
+                    <span id="encoderName"></span> <span id="currentTimeEncoder"></span> • ENCODER
+                </div>
+                
+                <div class="message-content" id="coverMessageDisplay">
+                    <!-- Cover message will appear here after encoding -->
+                </div>
+
+                <div class="system-message">--- // DECODED PAYLOAD</div>
+                
+                <!-- Decoded payload display -->
+                <div class="decoded-payload" id="decodedPayloadDisplay">
+                    // DECODED PAYLOAD<br>
+                    <span id="decodedMessage">--</span>
+                </div>
+            </div>
+
+            <!-- ENCODE SECTION -->
+            <div class="encode-section">
+                <div class="section-title">🔐 ENCODE YOUR MESSAGE</div>
+                
+                <div class="input-group">
+                    <label>COVER MESSAGE (visible text):</label>
+                    <textarea id="coverInput" placeholder="Type your cover message here..."></textarea>
+                </div>
+
+                <div class="input-group">
+                    <label>SECRET MESSAGE (to hide):</label>
+                    <textarea id="secretInput" placeholder="Type your secret message here..."></textarea>
+                </div>
+
+                <div class="input-group">
+                    <label>PASSPHRASE (key for decryption):</label>
+                    <input type="password" id="encodePassInput" placeholder="Enter passphrase">
+                </div>
+
+                <div class="button-group">
+                    <button class="btn btn-encode" onclick="encodeMessage()">ENCODE</button>
+                    <button class="btn" onclick="clearEncode()">CLEAR</button>
+                </div>
+
+                <!-- Encoded Result - Shows EXACTLY the cover text with invisible data -->
+                <div id="encodeResult" class="result-box">
+                    <div class="label">✓ ENCODED MESSAGE (copy this):</div>
+                    <div class="encoded-message-display" id="encodedOutput"></div>
+                    <p class="warning">⚠️ This looks EXACTLY like your cover message - the secret is invisible!</p>
+                </div>
+            </div>
+
+            <!-- DECODE SECTION -->
+            <div class="decode-section">
+                <div class="section-title">🔓 DECODE MESSAGE</div>
+                
+                <div class="input-group">
+                    <label>ENCODED MESSAGE (paste here):</label>
+                    <textarea id="decodeInput" placeholder="Paste the encoded message..."></textarea>
+                </div>
+
+                <div class="passphrase-box">
+                    <label>PASSPHRASE:</label>
+                    <input type="password" id="decodePassInput" class="passphrase-input" placeholder="Enter passphrase">
+                </div>
+
+                <div class="button-group">
+                    <button class="btn btn-decode" onclick="decodeMessage()">DECODE</button>
+                    <button class="btn btn-cancel" onclick="clearDecode()">CANCEL</button>
+                </div>
+
+                <!-- Decoded Result -->
+                <div id="decodeResult" class="result-box">
+                    <div class="label">✓ DECODED SECRET:</div>
+                    <div class="content" id="decodedOutput"></div>
+                </div>
+
+                <!-- Error Message -->
+                <div id="decodeError" class="error-box">
+                    <div class="label">❌ DECODE FAILED:</div>
+                    <div class="content" id="decodeErrorMsg" style="color: #ff4444;">Invalid passphrase - cannot decode message</div>
+                </div>
+            </div>
+
+            <!-- Secret Message Box -->
+            <div class="secret-message-box">
+                <h3>SECRET MESSAGE</h3>
+                <div class="clickable" onclick="revealHidden()">[Click here to reveal hidden data.]</div>
+                <div id="hiddenReveal" class="hidden-payload">
+                    <!-- Hidden message appears here only after successful decode -->
+                </div>
+            </div>
+
+            <!-- Help Section -->
+            <div class="help-section">
+                <h3>HELP</h3>
+                <div class="help-grid">
+                    <div class="help-item">ENCODE (Ctrl+Enter)</div>
+                    <div class="help-item">DECODE</div>
+                </div>
+            </div>
+
+            <!-- Footer -->
+            <div class="footer">
+                <div class="channel-info">[TRANSMIT COVER MESSAGE...]</div>
+                <div class="button-group">
+                    <button class="btn" onclick="sendMessage()">SEND + SECRET</button>
+                </div>
+            </div>
+
+            <div class="timestamp">
+                // DECRYPT PRYLOBO • <span id="timestamp"></span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Use ZERO-WIDTH characters that are completely invisible
+        const ZWSP = '\u200B'; // Zero-width space
+        const ZWNJ = '\u200C'; // Zero-width non-joiner
+        const ZWJ = '\u200D'; // Zero-width joiner
+        const LTR = '\u200E'; // Left-to-right mark
+        const RTL = '\u200F'; // Right-to-left mark
+
+        // Mapping for binary to invisible characters
+        const invisibleMap = {
+            '00': ZWSP,
+            '01': ZWNJ,
+            '10': ZWJ,
+            '11': LTR
+        };
+
+        // Reverse mapping
+        const reverseInvisibleMap = {};
+        for (let [bits, char] of Object.entries(invisibleMap)) {
+            reverseInvisibleMap[char] = bits;
+        }
+
+        // Convert text to binary
+        function textToBinary(text) {
+            let binary = '';
+            for (let i = 0; i < text.length; i++) {
+                const charCode = text.charCodeAt(i).toString(2).padStart(16, '0');
+                binary += charCode;
+            }
+            return binary;
+        }
+
+        // Convert binary to text
+        function binaryToText(binary) {
+            let text = '';
+            for (let i = 0; i < binary.length; i += 16) {
+                const chunk = binary.substr(i, 16);
+                if (chunk.length === 16) {
+                    const charCode = parseInt(chunk, 2);
+                    text += String.fromCharCode(charCode);
+                }
+            }
+            return text;
+        }
+
+        // XOR encryption
+        function xorEncrypt(text, key) {
+            let result = '';
+            for (let i = 0; i < text.length; i++) {
+                const charCode = text.charCodeAt(i) ^ key.charCodeAt(i % key.length);
+                result += String.fromCharCode(charCode);
+            }
+            return result;
+        }
+
+        // Hide data using invisible characters
+        function hideData(coverText, secretData) {
+            // Convert secret to binary
+            const binary = textToBinary(secretData);
+            
+            // Convert binary to invisible characters (2 bits per character)
+            let invisibleText = '';
+            for (let i = 0; i < binary.length; i += 2) {
+                const bits = binary.substr(i, 2);
+                invisibleText += invisibleMap[bits] || ZWSP;
+            }
+            
+            // Insert invisible characters at random positions within the cover text
+            // This makes them even harder to detect
+            let result = '';
+            let invisibleIndex = 0;
+            
+            for (let i = 0; i < coverText.length; i++) {
+                result += coverText[i];
+                
+                // Add invisible characters after some words (every 3-4 characters)
+                if (i % 4 === 0 && invisibleIndex < invisibleText.length) {
+                    result += invisibleText[invisibleIndex];
+                    invisibleIndex++;
+                }
+                
+                // Also add at the end of sentences
+                if (coverText[i] === '.' && invisibleIndex < invisibleText.length) {
+                    result += invisibleText[invisibleIndex];
+                    invisibleIndex++;
+                }
+            }
+            
+            // Add any remaining invisible characters at the end
+            while (invisibleIndex < invisibleText.length) {
+                result += invisibleText[invisibleIndex];
+                invisibleIndex++;
+            }
+            
+            return result;
+        }
+
+        // Extract hidden data
+        function extractHiddenData(encodedText) {
+            let binary = '';
+            
+            // Extract invisible characters
+            for (let i = 0; i < encodedText.length; i++) {
+                const char = encodedText[i];
+                if (reverseInvisibleMap[char]) {
+                    binary += reverseInvisibleMap[char];
+                }
+            }
+            
+            // Convert binary back to text
+            return binaryToText(binary);
+        }
+
+        let currentAgent = "";
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            document.getElementById('agentName').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') enterChannel();
+            });
+            
+            updateTime();
+            setInterval(updateTime, 1000);
+
+            document.addEventListener('keydown', function(e) {
+                if (e.ctrlKey && e.key === 'Enter') {
+                    e.preventDefault();
+                    encodeMessage();
+                }
+            });
+        });
+
+        function updateTime() {
+            const now = new Date();
+            const timeStr = now.toLocaleTimeString('en-US', { hour: '2-digit', minute: '2-digit' });
+            document.getElementById('currentTime').textContent = timeStr;
+            document.getElementById('currentTimeEncoder').textContent = timeStr;
+            document.getElementById('timestamp').textContent = timeStr;
+        }
+
+        function enterChannel() {
+            const agent = document.getElementById('agentName').value.trim();
+            if (!agent) {
+                alert('Please enter agent identifier');
+                return;
+            }
+
+            currentAgent = agent;
+            document.getElementById('agentNameDisplay').textContent = agent;
+            document.getElementById('entryAgent').textContent = agent;
+            document.getElementById('encoderName').textContent = agent;
+
+            document.getElementById('loginScreen').style.display = 'none';
+            document.getElementById('mainChat').style.display = 'block';
+        }
+
+        // ENCODE function - Creates message with INVISIBLE hidden data
+        function encodeMessage() {
+            const cover = document.getElementById('coverInput').value;
+            const secret = document.getElementById('secretInput').value;
+            const passphrase = document.getElementById('encodePassInput').value;
+
+            if (!cover || !secret || !passphrase) {
+                alert('Please provide: Cover Message, Secret Message, and Passphrase');
+                return;
+            }
+
+            // Encrypt the secret with passphrase
+            const combined = secret + '|' + passphrase;
+            const encrypted = xorEncrypt(combined, passphrase);
+            
+            // Hide the encrypted data within the cover text using invisible characters
+            const encodedMessage = hideData(cover, encrypted);
+
+            // Display result - looks EXACTLY like the cover text!
+            document.getElementById('encodedOutput').textContent = encodedMessage;
+            document.getElementById('encodeResult').style.display = 'block';
+            
+            // Show cover message in main area (looks the same)
+            document.getElementById('coverMessageDisplay').textContent = cover;
+            
+            // Auto-fill decode section
+            document.getElementById('decodeInput').value = encodedMessage;
+            
+            // Clear previous results
+            document.getElementById('decodeResult').style.display = 'none';
+            document.getElementById('decodeError').style.display = 'none';
+            document.getElementById('decodedMessage').textContent = '--';
+            
+            addSystemMessage(`✅ Message encoded - secret is COMPLETELY invisible`);
+        }
+
+        // DECODE function
+        function decodeMessage() {
+            const encoded = document.getElementById('decodeInput').value;
+            const passphrase = document.getElementById('decodePassInput').value;
+
+            if (!encoded || !passphrase) {
+                alert('Please provide: Encoded Message and Passphrase');
+                return;
+            }
+
+            document.getElementById('decodeResult').style.display = 'none';
+            document.getElementById('decodeError').style.display = 'none';
+
+            try {
+                // Extract hidden data from invisible characters
+                const extracted = extractHiddenData(encoded);
+                
+                if (!extracted) {
+                    throw new Error('No hidden data found');
+                }
+                
+                // Decrypt
+                const decrypted = xorEncrypt(extracted, passphrase);
+                
+                // Split into secret and stored passphrase
+                const delimiterIndex = decrypted.indexOf('|');
+                
+                if (delimiterIndex === -1) {
+                    throw new Error('Invalid decrypted data format');
+                }
+                
+                const secret = decrypted.substring(0, delimiterIndex);
+                const storedPassphrase = decrypted.substring(delimiterIndex + 1);
+                
+                // Verify passphrase
+                if (storedPassphrase === passphrase) {
+                    document.getElementById('decodedOutput').textContent = secret;
+                    document.getElementById('decodeResult').style.display = 'block';
+                    document.getElementById('decodedMessage').textContent = secret;
+                    
+                    document.getElementById('hiddenReveal').innerHTML = `Hidden payload: ${secret}`;
+                    document.getElementById('hiddenReveal').style.display = 'none';
+                    
+                    addSystemMessage(`✅ Successfully decoded with correct passphrase`);
+                } else {
+                    document.getElementById('decodeErrorMsg').textContent = 'Invalid passphrase - cannot decode message';
+                    document.getElementById('decodeError').style.display = 'block';
+                    document.getElementById('decodedMessage').textContent = '--';
+                    
+                    addSystemMessage('❌ Decode failed - wrong passphrase');
+                }
+            } catch (e) {
+                document.getElementById('decodeErrorMsg').textContent = 'Error decoding message: ' + e.message;
+                document.getElementById('decodeError').style.display = 'block';
+                document.getElementById('decodedMessage').textContent = '--';
+            }
+        }
+
+        function sendMessage() {
+            const cover = document.getElementById('coverInput').value;
+            const secret = document.getElementById('secretInput').value;
+            
+            if (cover && secret) {
+                encodeMessage();
+                addSystemMessage(`📨 Transmitting message...`);
+            } else {
+                alert('Please enter cover and secret messages first');
+            }
+        }
+
+        function revealHidden() {
+            const hiddenDiv = document.getElementById('hiddenReveal');
+            if (hiddenDiv.innerHTML.includes('Hidden payload:')) {
+                hiddenDiv.style.display = hiddenDiv.style.display === 'none' ? 'block' : 'block';
+            } else {
+                hiddenDiv.innerHTML = 'No hidden message yet. Decode one first!';
+                hiddenDiv.style.display = 'block';
+            }
+        }
+
+        function addSystemMessage(msg) {
+            const area = document.querySelector('.message-area');
+            const sysMsg = document.createElement('div');
+            sysMsg.className = 'system-message';
+            sysMsg.textContent = `--- ${msg}`;
+            area.insertBefore(sysMsg, area.querySelector('.decoded-payload'));
+            
+            const messages = area.querySelectorAll('.system-message');
+            if (messages.length > 5) {
+                messages[0].remove();
+            }
+        }
+
+        function clearEncode() {
+            document.getElementById('coverInput').value = '';
+            document.getElementById('secretInput').value = '';
+            document.getElementById('encodePassInput').value = '';
+            document.getElementById('encodeResult').style.display = 'none';
+        }
+
+        function clearDecode() {
+            document.getElementById('decodeInput').value = '';
+            document.getElementById('decodePassInput').value = '';
+            document.getElementById('decodeResult').style.display = 'none';
+            document.getElementById('decodeError').style.display = 'none';
+            document.getElementById('decodedMessage').textContent = '--';
+        }
+
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape' && document.getElementById('mainChat').style.display === 'block') {
+                if (confirm('Return to login?')) {
+                    document.getElementById('loginScreen').style.display = 'block';
+                    document.getElementById('mainChat').style.display = 'none';
+                    document.getElementById('agentName').value = '';
+                    document.getElementById('agentName').focus();
+                }
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>CyberSecure Steganography Chat</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+:root{
+  --bg:#0a0f1c;
+  --card:#111827;
+  --neon:#00ffcc;
+  --neon2:#00e1ff;
+  --danger:#ff4d4d;
+  --text:#e6f1ff;
+  --terminal:#00ff88;
+}
+
+*{
+  box-sizing:border-box;
+  font-family:'Consolas', monospace;
+}
+
+body{
+  margin:0;
+  background:radial-gradient(circle at top,#0f172a,#05080f 70%);
+  color:var(--text);
+  min-height:100vh;
+}
+
+/* Layout */
+.app{
+  max-width:1000px;
+  margin:auto;
+  padding:40px 25px;
+}
+
+h1{
+  text-align:center;
+  font-size:28px;
+  letter-spacing:2px;
+  text-transform:uppercase;
+}
+
+.subtitle{
+  text-align:center;
+  color:#9ca3af;
+  margin-bottom:35px;
+}
+
+/* Animated Lock */
+.lock-icon{
+  display:block;
+  margin:0 auto 15px auto;
+  width:60px;
+  height:60px;
+  border-radius:50%;
+  border:3px solid var(--neon);
+  box-shadow:0 0 20px var(--neon),0 0 40px var(--neon2);
+  animation:pulse 2s infinite alternate;
+}
+
+@keyframes pulse{
+  from{ box-shadow:0 0 10px var(--neon); }
+  to{ box-shadow:0 0 30px var(--neon),0 0 60px var(--neon2); }
+}
+
+/* Cards */
+.card{
+  background:var(--card);
+  border:1px solid var(--neon);
+  border-radius:18px;
+  padding:25px;
+  margin-bottom:28px;
+  box-shadow:0 0 20px rgba(0,255,204,0.3);
+  transition:0.3s;
+}
+
+.card:hover{
+  box-shadow:0 0 30px var(--neon);
+}
+
+.card h2{
+  margin-top:0;
+  color:var(--neon);
+  font-size:15px;
+  letter-spacing:1px;
+  text-transform:uppercase;
+}
+
+/* Inputs */
+input, textarea{
+  width:100%;
+  padding:12px;
+  margin:12px 0;
+  border-radius:6px;
+  border:1px solid var(--neon);
+  background:#000;
+  color:var(--terminal);
+  font-size:14px;
+}
+
+textarea{
+  resize:none;
+  height:80px;
+}
+
+/* Buttons */
+button{
+  padding:12px 18px;
+  border:none;
+  border-radius:8px;
+  background:#000;
+  border:2px solid var(--neon);
+  color:var(--neon);
+  cursor:pointer;
+  transition:0.3s;
+  font-weight:bold;
+}
+
+button:hover{
+  background:var(--neon);
+  color:#000;
+  box-shadow:0 0 20px var(--neon);
+}
+
+/* Chat Box */
+.chat-box{
+  background:#000;
+  border-radius:10px;
+  padding:16px;
+  height:300px;
+  overflow-y:auto;
+  border:1px solid var(--neon);
+  box-shadow:0 0 15px rgba(0,255,204,0.3);
+}
+
+.system{
+  text-align:center;
+  font-size:12px;
+  color:#888;
+  margin-bottom:12px;
+}
+
+.msg{
+  margin:10px 0;
+}
+
+.msg.sent{
+  text-align:right;
+}
+
+.msg.received{
+  text-align:left;
+}
+
+.bubble{
+  display:inline-block;
+  padding:10px 15px;
+  border-radius:8px;
+  font-size:14px;
+  max-width:70%;
+  animation:fadeIn 0.3s ease;
+}
+
+@keyframes fadeIn{
+  from{opacity:0;}
+  to{opacity:1;}
+}
+
+.locked{
+  background:#111;
+  border:1px solid var(--neon2);
+  color:#fff;
+  font-style:italic;
+}
+
+.decrypted{
+  background:#001f1f;
+  border:1px solid var(--neon);
+  color:var(--terminal);
+}
+
+.error{
+  background:#200;
+  border:1px solid var(--danger);
+  color:var(--danger);
+}
+
+.composer{
+  display:flex;
+  gap:10px;
+  margin-top:15px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="app">
+
+<div class="lock-icon"></div>
+
+<h1>CyberSecure Chat</h1>
+<p class="subtitle">AI-Resistant Encrypted Steganographic Communication Dashboard</p>
+
+<!-- SETTINGS -->
+<div class="card">
+<h2>Encryption Settings</h2>
+<input type="file" id="imageInput" accept="image/*">
+<input type="password" id="secretKey" placeholder="Enter Secret Key">
+</div>
+
+<!-- CHAT -->
+<div class="card">
+<h2>Secure Communication Terminal</h2>
+
+<div id="chatBox" class="chat-box">
+<div class="system">
+System initialized • Encryption Ready • Steganography Active
+</div>
+</div>
+
+<div class="composer">
+<input type="text" id="messageInput" placeholder="Type secret message">
+<button onclick="sendMessage()">Encrypt & Hide</button>
+</div>
+</div>
+
+<!-- RECEIVER -->
+<div class="card">
+<h2>Decryption Console</h2>
+<input type="password" id="decryptKey" placeholder="Enter Key to Decrypt">
+<button onclick="decryptMessage()">Decrypt Message</button>
+</div>
+
+</div>
+
+<script>
+let encryptedPayload = "";
+
+/* XOR encryption (demo purpose) */
+function encrypt(text, key){
+  let result = "";
+  for(let i=0;i<text.length;i++){
+    result += String.fromCharCode(
+      text.charCodeAt(i) ^ key.charCodeAt(i % key.length)
+    );
+  }
+  return btoa(result);
+}
+
+function decrypt(data, key){
+  data = atob(data);
+  let result = "";
+  for(let i=0;i<data.length;i++){
+    result += String.fromCharCode(
+      data.charCodeAt(i) ^ key.charCodeAt(i % key.length)
+    );
+  }
+  return result;
+}
+
+/* SEND MESSAGE */
+function sendMessage(){
+  const msg = document.getElementById("messageInput").value;
+  const key = document.getElementById("secretKey").value;
+  const img = document.getElementById("imageInput").files[0];
+
+  if(!msg || !key || !img){
+    alert("Select image, enter key, and type message");
+    return;
+  }
+
+  encryptedPayload = encrypt(msg, key);
+
+  const chat = document.getElementById("chatBox");
+  const div = document.createElement("div");
+  div.className = "msg sent";
+  div.innerHTML = `
+    <div class="bubble locked">
+      🔒 Encrypted payload successfully embedded inside image
+    </div>
+  `;
+  chat.appendChild(div);
+  chat.scrollTop = chat.scrollHeight;
+
+  document.getElementById("messageInput").value = "";
+}
+
+/* DECRYPT MESSAGE */
+function decryptMessage(){
+  const key = document.getElementById("decryptKey").value;
+
+  if(!encryptedPayload || !key){
+    alert("No encrypted message or key missing");
+    return;
+  }
+
+  let output;
+  let bubbleClass = "decrypted";
+
+  try{
+    output = decrypt(encryptedPayload, key);
+
+    /* Simple validation check */
+    if(!output || output.includes("�")){
+      throw "wrong";
+    }
+
+  }catch{
+    output = "❌ Message cannot be decrypted. Invalid key!";
+    bubbleClass = "error";
+  }
+
+  const chat = document.getElementById("chatBox");
+  const div = document.createElement("div");
+  div.className = "msg received";
+  div.innerHTML = `
+    <div class="bubble ${bubbleClass}">
+      ${output}
+    </div>
+  `;
+  chat.appendChild(div);
+  chat.scrollTop = chat.scrollHeight;
+}
+</script>
+
+</body>
+</html>

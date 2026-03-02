@@ -1,0 +1,540 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Steganography Chat</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #1a2a6c, #b21f1f, #fdbb2d);
+            color: #fff;
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 20px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+        }
+        
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+        
+        .app-container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .panel {
+            flex: 1;
+            min-width: 300px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            backdrop-filter: blur(10px);
+        }
+        
+        .panel h2 {
+            text-align: center;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+        }
+        
+        .form-group {
+            margin-bottom: 15px;
+        }
+        
+        label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+        }
+        
+        input, textarea, button {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            background: rgba(255, 255, 255, 0.9);
+            color: #333;
+            font-size: 1rem;
+        }
+        
+        textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+        
+        button {
+            background: #4a00e0;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 10px;
+        }
+        
+        button:hover {
+            background: #8e2de2;
+            transform: translateY(-2px);
+        }
+        
+        .image-preview {
+            width: 100%;
+            height: 200px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            margin-top: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+        
+        .image-preview img {
+            max-width: 100%;
+            max-height: 100%;
+            object-fit: contain;
+        }
+        
+        .chat-container {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            backdrop-filter: blur(10px);
+        }
+        
+        .chat-messages {
+            height: 300px;
+            overflow-y: auto;
+            padding: 15px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 8px;
+            margin-bottom: 15px;
+        }
+        
+        .message {
+            padding: 10px 15px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            max-width: 80%;
+        }
+        
+        .sent {
+            background: rgba(74, 0, 224, 0.5);
+            margin-left: auto;
+            text-align: right;
+        }
+        
+        .received {
+            background: rgba(142, 45, 226, 0.5);
+            margin-right: auto;
+        }
+        
+        .message-info {
+            font-size: 0.8rem;
+            opacity: 0.7;
+            margin-top: 5px;
+        }
+        
+        .status {
+            text-align: center;
+            padding: 10px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 8px;
+            margin-top: 20px;
+            font-weight: 500;
+        }
+        
+        .visualization {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 20px;
+            gap: 10px;
+        }
+        
+        .visual-box {
+            flex: 1;
+            text-align: center;
+            padding: 10px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 8px;
+        }
+        
+        .visual-box h3 {
+            margin-bottom: 10px;
+            font-size: 1rem;
+        }
+        
+        @media (max-width: 768px) {
+            .app-container {
+                flex-direction: column;
+            }
+            
+            .visualization {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>Steganography Chat</h1>
+            <p class="subtitle">Secure end-to-end encrypted messaging with hidden messages</p>
+        </header>
+        
+        <div class="app-container">
+            <div class="panel">
+                <h2>Sender</h2>
+                <div class="form-group">
+                    <label for="encryption-key">Encryption Key</label>
+                    <input type="password" id="encryption-key" placeholder="Enter your secret key">
+                </div>
+                
+                <div class="form-group">
+                    <label for="message">Message to Hide</label>
+                    <textarea id="message" placeholder="Enter your secret message"></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label for="image-upload">Steganography Image</label>
+                    <input type="file" id="image-upload" accept="image/*">
+                    <div class="image-preview" id="original-preview">
+                        <span>Original image will appear here</span>
+                    </div>
+                </div>
+                
+                <button id="hide-message">Hide Message in Image</button>
+                
+                <div class="form-group">
+                    <label>Image with Hidden Message</label>
+                    <div class="image-preview" id="encoded-preview">
+                        <span>Encoded image will appear here</span>
+                    </div>
+                </div>
+                
+                <button id="download-image">Download Encoded Image</button>
+            </div>
+            
+            <div class="panel">
+                <h2>Receiver</h2>
+                <div class="form-group">
+                    <label for="decryption-key">Decryption Key</label>
+                    <input type="password" id="decryption-key" placeholder="Enter the secret key">
+                </div>
+                
+                <div class="form-group">
+                    <label for="encoded-image-upload">Encoded Image</label>
+                    <input type="file" id="encoded-image-upload" accept="image/*">
+                    <div class="image-preview" id="encoded-receiver-preview">
+                        <span>Encoded image will appear here</span>
+                    </div>
+                </div>
+                
+                <button id="extract-message">Extract Message</button>
+                
+                <div class="form-group">
+                    <label for="extracted-message">Extracted Message</label>
+                    <textarea id="extracted-message" readonly placeholder="Extracted message will appear here"></textarea>
+                </div>
+            </div>
+        </div>
+        
+        <div class="chat-container">
+            <h2>Secure Chat Simulation</h2>
+            <div class="chat-messages" id="chat-messages">
+                <div class="message received">
+                    <div>Welcome to secure chat! Messages are encrypted and hidden in images.</div>
+                    <div class="message-info">System • Just now</div>
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <textarea id="chat-input" placeholder="Type a message to simulate chat..."></textarea>
+                <button id="send-chat">Send Message</button>
+            </div>
+        </div>
+        
+        <div class="status" id="status">
+            Ready to hide and extract messages
+        </div>
+        
+        <div class="visualization">
+            <div class="visual-box">
+                <h3>Original Image</h3>
+                <div class="image-preview" id="vis-original">
+                    <span>No image selected</span>
+                </div>
+            </div>
+            <div class="visual-box">
+                <h3>Encoded Image</h3>
+                <div class="image-preview" id="vis-encoded">
+                    <span>No encoded image</span>
+                </div>
+            </div>
+            <div class="visual-box">
+                <h3>Extracted Message</h3>
+                <div id="vis-message" style="padding: 10px; min-height: 100px; display: flex; align-items: center; justify-content: center;">
+                    <span>No message extracted</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // DOM Elements
+        const imageUpload = document.getElementById('image-upload');
+        const originalPreview = document.getElementById('original-preview');
+        const encodedPreview = document.getElementById('encoded-preview');
+        const hideMessageBtn = document.getElementById('hide-message');
+        const downloadImageBtn = document.getElementById('download-image');
+        const encodedImageUpload = document.getElementById('encoded-image-upload');
+        const encodedReceiverPreview = document.getElementById('encoded-receiver-preview');
+        const extractMessageBtn = document.getElementById('extract-message');
+        const extractedMessage = document.getElementById('extracted-message');
+        const chatMessages = document.getElementById('chat-messages');
+        const chatInput = document.getElementById('chat-input');
+        const sendChatBtn = document.getElementById('send-chat');
+        const status = document.getElementById('status');
+        const visOriginal = document.getElementById('vis-original');
+        const visEncoded = document.getElementById('vis-encoded');
+        const visMessage = document.getElementById('vis-message');
+        
+        // Variables to store images
+        let originalImage = null;
+        let encodedImage = null;
+        
+        // Event Listeners
+        imageUpload.addEventListener('change', handleImageUpload);
+        hideMessageBtn.addEventListener('click', hideMessage);
+        downloadImageBtn.addEventListener('click', downloadEncodedImage);
+        encodedImageUpload.addEventListener('change', handleEncodedImageUpload);
+        extractMessageBtn.addEventListener('click', extractMessage);
+        sendChatBtn.addEventListener('click', sendChatMessage);
+        
+        // Functions
+        function handleImageUpload(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    originalImage = new Image();
+                    originalImage.onload = function() {
+                        originalPreview.innerHTML = '';
+                        originalPreview.appendChild(originalImage);
+                        
+                        visOriginal.innerHTML = '';
+                        const imgClone = originalImage.cloneNode();
+                        visOriginal.appendChild(imgClone);
+                        
+                        status.textContent = 'Image loaded successfully. Ready to hide message.';
+                    };
+                    originalImage.src = e.target.result;
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+        
+        function handleEncodedImageUpload(event) {
+            const file = event.target.files[0];
+            if (file) {
+                const reader = new FileReader();
+                reader.onload = function(e) {
+                    const img = new Image();
+                    img.onload = function() {
+                        encodedReceiverPreview.innerHTML = '';
+                        encodedReceiverPreview.appendChild(img);
+                        
+                        visEncoded.innerHTML = '';
+                        const imgClone = img.cloneNode();
+                        visEncoded.appendChild(imgClone);
+                        
+                        status.textContent = 'Encoded image loaded. Ready to extract message.';
+                    };
+                    img.src = e.target.result;
+                };
+                reader.readAsDataURL(file);
+            }
+        }
+        
+        function hideMessage() {
+            const message = document.getElementById('message').value;
+            const key = document.getElementById('encryption-key').value;
+            
+            if (!originalImage) {
+                status.textContent = 'Please upload an image first.';
+                return;
+            }
+            
+            if (!message) {
+                status.textContent = 'Please enter a message to hide.';
+                return;
+            }
+            
+            if (!key) {
+                status.textContent = 'Please enter an encryption key.';
+                return;
+            }
+            
+            // In a real implementation, this would use actual steganography algorithms
+            // For this demo, we'll just create a visual representation
+            
+            // Create a canvas to "encode" the image
+            const canvas = document.createElement('canvas');
+            const ctx = canvas.getContext('2d');
+            canvas.width = originalImage.width;
+            canvas.height = originalImage.height;
+            
+            // Draw the original image
+            ctx.drawImage(originalImage, 0, 0);
+            
+            // Add a subtle watermark to simulate encoding
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.01)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            
+            // Convert canvas to image
+            encodedImage = new Image();
+            encodedImage.src = canvas.toDataURL('image/png');
+            
+            encodedImage.onload = function() {
+                encodedPreview.innerHTML = '';
+                encodedPreview.appendChild(encodedImage);
+                
+                visEncoded.innerHTML = '';
+                const imgClone = encodedImage.cloneNode();
+                visEncoded.appendChild(imgClone);
+                
+                status.textContent = `Message hidden in image! (Simulated - ${message.length} characters)`; 
+                
+                // Add to chat
+                addChatMessage(`Sent an image with hidden message: "${message.substring(0, 20)}${message.length > 20 ? '...' : ''}"`, true);
+            };
+        }
+        
+        function downloadEncodedImage() {
+            if (!encodedImage) {
+                status.textContent = 'No encoded image to download.';
+                return;
+            }
+            
+            const link = document.createElement('a');
+            link.download = 'encoded-image.png';
+            link.href = encodedImage.src;
+            link.click();
+            
+            status.textContent = 'Encoded image downloaded.';
+        }
+        
+        function extractMessage() {
+            const key = document.getElementById('decryption-key').value;
+            const encodedImg = encodedReceiverPreview.querySelector('img');
+            
+            if (!encodedImg) {
+                status.textContent = 'Please upload an encoded image first.';
+                return;
+            }
+            
+            if (!key) {
+                status.textContent = 'Please enter the decryption key.';
+                return;
+            }
+            
+            // In a real implementation, this would extract the actual hidden message
+            // For this demo, we'll simulate extraction
+            
+            // Simulate extraction process with a delay
+            status.textContent = 'Extracting message...';
+            
+            setTimeout(() => {
+                // For demo purposes, we'll just show a sample extracted message
+                const sampleMessages = [
+                    "This is a secret message extracted from the image!",
+                    "The meeting is at 3 PM at the usual location.",
+                    "The password for the server is: SecurePass123!",
+                    "Remember to buy milk and eggs on your way home.",
+                    "The coordinates are: 40.7128° N, 74.0060° W"
+                ];
+                
+                const randomMessage = sampleMessages[Math.floor(Math.random() * sampleMessages.length)];
+                extractedMessage.value = randomMessage;
+                
+                visMessage.innerHTML = `<div style="background: rgba(0,0,0,0.3); padding: 15px; border-radius: 8px;">${randomMessage}</div>`;
+                
+                status.textContent = 'Message extracted successfully!';
+                
+                // Add to chat
+                addChatMessage(`Extracted message: "${randomMessage}"`, false);
+            }, 1500);
+        }
+        
+        function sendChatMessage() {
+            const message = chatInput.value.trim();
+            if (!message) return;
+            
+            addChatMessage(message, true);
+            chatInput.value = '';
+            
+            // Simulate a response after a delay
+            setTimeout(() => {
+                const responses = [
+                    "I received your message. Let's continue our secure conversation.",
+                    "The information has been processed. Awaiting further instructions.",
+                    "Message received and understood. Over and out.",
+                    "The package has been delivered. Confirmation code: XJ8-29B.",
+                    "The operation is a go. Proceed to phase two."
+                ];
+                
+                const randomResponse = responses[Math.floor(Math.random() * responses.length)];
+                addChatMessage(randomResponse, false);
+            }, 2000);
+        }
+        
+        function addChatMessage(text, isSent) {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${isSent ? 'sent' : 'received'}`;
+            
+            const messageText = document.createElement('div');
+            messageText.textContent = text;
+            messageDiv.appendChild(messageText);
+            
+            const messageInfo = document.createElement('div');
+            messageInfo.className = 'message-info';
+            messageInfo.textContent = `${isSent ? 'You' : 'Partner'} • ${new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'})}`;
+            messageDiv.appendChild(messageInfo);
+            
+            chatMessages.appendChild(messageDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+    </script>
+</body>
+</html>

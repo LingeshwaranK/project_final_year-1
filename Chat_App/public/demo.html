@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>StegoChat — Demo: Encrypt & Embed / Extract & Decrypt</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/demo.css">
+</head>
+<body>
+  <div class="card">
+    <div class="panel left">
+      <h2>Demo: Encrypt & Embed → Extract & Decrypt</h2>
+      <p class="muted">Select a carrier image, choose a secret (text or a secret file), enter a passphrase, then embed & send. On the receiver side, click Decrypt and enter the passphrase to reveal the secret.</p>
+
+      <div class="row">
+      <label>Keypair</label>
+      <div style="flex:1">
+        <div style="display:flex;gap:8px;margin-bottom:6px">
+          <button id="genKeys" class="btn small">Generate Keys</button>
+          <button id="exportKeys" class="btn small">Export Keys</button>
+        </div>
+        <div style="display:flex;gap:12px">
+          <div style="flex:1"><label class="muted">Public</label><pre id="pubKey" style="height:80px"></pre></div>
+          <div style="flex:1"><label class="muted">Private (keep secret)</label><pre id="privKey" style="height:80px"></pre></div>
+        </div>
+      </div>
+    </div>
+
+  <hr />
+
+  <div class="row">
+      <label>Carrier image</label>
+      <div style="flex:1">
+        <input id="fileInputDemo" type="file" accept="image/*" />
+        <div id="fileName" class="muted">Choose an image from your laptop to act as the carrier.</div>
+      </div>
+  </div>
+
+  <div class="row">
+      <label>Secret to embed</label>
+      <div style="flex:1">
+        <div style="display:flex;gap:8px;align-items:center;margin-bottom:6px">
+          <label style="font-weight:500"><input id="useSecretFile" type="checkbox"/> Embed a secret file (image)</label>
+        </div>
+        <textarea id="txtDemo" placeholder="Type the secret message to hide inside the image..."></textarea>
+        <div style="margin-top:8px">OR select a secret file to embed: <input id="secretFile" type="file" accept="image/*" /></div>
+        <div id="secretFileName" class="muted"></div>
+      </div>
+  </div>
+
+  <div class="row">
+      <label>Passphrase</label>
+      <div style="flex:1"><input id="passDemo" placeholder="Optional passphrase for deterministic embedding" style="width:100%;padding:8px;border-radius:8px;border:1px solid #e6eef6"/></div>
+    </div>
+
+    <div class="row">
+      <label>Mode</label>
+      <div class="controls">
+        <select id="modeDemo"><option value="edge">edge</option><option value="prng">prng</option></select>
+        <button id="embedBtnDemo" class="btn">Encrypt & Embed</button>
+        <button id="decryptBtnDemo" class="btn">Extract & Decrypt</button>
+      </div>
+      </div>
+      <div style="margin-top:12px">
+        <div class="image-wrap" id="outWrap"></div>
+        <div style="margin-top:8px"><button id="sendDemo" class="btn small">Send (place in Messages)</button></div>
+      </div>
+    </div>
+    <div class="panel right">
+      <h3>Messages</h3>
+      <div id="messagesList" class="messages-list"></div>
+      <hr />
+      <h4>Decrypted</h4>
+      <pre id="decryptedOut">(none)</pre>
+      <div style="margin-top:12px;display:flex;justify-content:space-between;align-items:center">
+        <button id="downloadResult" class="btn small">Download image</button>
+        <div id="statusDemo" class="muted">Ready</div>
+      </div>
+    </div>
+
+  <script src="/js/secure.js"></script>
+  <script src="/demo.js"></script>
+  </div>
+</body>
+</html>
